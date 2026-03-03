@@ -1,0 +1,70 @@
+body {
+  background: var(--color-bg-darker);
+  color: var(--color-text-light);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.form-box {
+  background: rgba(27, 41, 69, 0.95);
+  padding: clamp(36px, 6vw, 50px);
+  border-radius: 20px;
+  width: min(400px, 94vw);
+  text-align: center;
+  box-shadow: var(--shadow-medium);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-box h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  letter-spacing: 0.24em;
+  font-family: var(--font-family-serif);
+}
+
+.input-group input {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 16px;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--color-text-light);
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.btn {
+  background: var(--color-accent-strong);
+  color: #ffffff;
+  border-radius: 999px;
+  width: 100%;
+  font-weight: 700;
+}
+
+.links {
+  margin-top: 12px;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.links a {
+  color: var(--color-accent);
+  transition: color 0.2s ease;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  color: #ffd589;
+}
+

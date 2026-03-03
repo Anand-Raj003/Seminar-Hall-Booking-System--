@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Hall</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/dept-dashboard.css">
+  <link rel="stylesheet" href="../../css/book-hall.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="dept-header"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Page Header -->
+      <div class="welcome-section">
+        <h1>Book a Hall</h1>
+        <p>Browse all halls and book your preferred hall</p>
+      </div>
+
+      <!-- Date Selection -->
+      <div class="date-selection-section">
+        <label for="bookingDate">Filter by Date (Optional):</label>
+        <input type="date" id="bookingDate" name="bookingDate">
+        <button id="checkAvailabilityBtn" class="btn-primary">Check Availability</button>
+        <button id="showAllHallsBtn" class="btn-secondary">Show All Halls</button>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="loading-state">
+        <p>Loading halls...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="error-state" style="display: none;">
+        <p id="errorMessage">Failed to load halls. Please try again later.</p>
+      </div>
+
+      <!-- Halls Grid -->
+      <div class="halls-grid" id="hallsGrid" style="display: none;">
+        <!-- Halls will be dynamically loaded here -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p>No halls found. Please try again later.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Book Hall</h2>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <form id="bookingForm">
+        <input type="hidden" id="selectedHallId" name="hallId">
+        
+        <div class="form-group">
+          <label for="hallName">Hall Name:</label>
+          <input type="text" id="hallName" readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="modalBookingDate">Booking Date:</label>
+          <input type="date" id="modalBookingDate" name="bookingDate" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="startTime">Start Time:</label>
+            <input type="time" id="startTime" name="startTime" required>
+          </div>
+
+          <div class="form-group">
+            <label for="endTime">End Time:</label>
+            <input type="time" id="endTime" name="endTime" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="purpose">Purpose:</label>
+          <textarea id="purpose" name="purpose" rows="3" placeholder="Enter the purpose of booking..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelBooking">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Include Footer -->
+  <div id="dept-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/dept-dashboard.js"></script>
+  <script src="../../js/book-hall.js"></script>
+  <script>
+    // Initialize page after authentication check
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Load header and footer after authentication is verified
+      async function loadComponents() {
+        try {
+          // Load header
+          const headerResponse = await fetch('/html/dept/components/dept-header.html');
+          if (!headerResponse.ok) {
+            throw new Error('Failed to load header');
+          }
+          const headerData = await headerResponse.text();
+          document.getElementById('dept-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown after header loads
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        } catch (error) {
+          console.error('Error loading header:', error);
+        }
+        
+        try {
+          // Load footer
+          const footerResponse = await fetch('/html/dept/components/dept-footer.html');
+          if (!footerResponse.ok) {
+            throw new Error('Failed to load footer');
+          }
+          const footerData = await footerResponse.text();
+          document.getElementById('dept-footer').innerHTML = footerData;
+        } catch (error) {
+          console.error('Error loading footer:', error);
+        }
+      }
+      
+      // Check authentication first, then load components
+      const isAuthenticated = await checkAuthentication();
+      if (isAuthenticated) {
+        await loadComponents();
+        // Initialize book hall page
+        if (typeof initBookHall === 'function') {
+          initBookHall();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

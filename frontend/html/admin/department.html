@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Departments - Admin</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/admin-dashboard.css">
+  <link rel="stylesheet" href="../../css/department.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="admin-header"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Page Header -->
+      <div class="page-header-section">
+        <h1>Manage Departments</h1>
+        <a href="/html/admin/create-department.html" class="create-dept-btn">+ Create New Department</a>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="loading-state">
+        <p>Loading departments...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="error-state" style="display: none;">
+        <p>Failed to load departments. Please try again later.</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p>No departments found. Create your first department to get started.</p>
+      </div>
+
+      <!-- Departments Table -->
+      <div class="departments-table-container" id="departmentsTableContainer">
+        <table class="departments-table">
+          <thead>
+            <tr>
+              <th>Department Code</th>
+              <th>Department Name</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="departmentsTableBody">
+            <!-- Departments will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create/Edit Department Modal -->
+  <div id="deptModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Create Department</h2>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="deptForm">
+        <div class="form-group">
+          <label for="editDeptName">Department Name <span class="required">*</span></label>
+          <input type="text" id="editDeptName" name="deptName" required placeholder="e.g., Computer Science">
+        </div>
+
+        <div class="form-group">
+          <label for="editHodName">HOD Name <span class="required">*</span></label>
+          <input type="text" id="editHodName" name="hodName" required placeholder="e.g., Dr. John Smith">
+        </div>
+
+        <div class="form-group">
+          <label for="editHodEmail">Email <span class="required">*</span></label>
+          <input type="email" id="editHodEmail" name="hodEmail" required placeholder="e.g., hod@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="editHodPassword">Password</label>
+          <input type="password" id="editHodPassword" name="hodPassword" placeholder="Leave blank to keep current password">
+          <small class="help-text">Leave blank to keep the current password, or enter a new password (min 6 characters)</small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-submit" id="submitBtn">Update Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Include Footer -->
+  <div id="admin-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+  <script src="../../js/department.js"></script>
+  <script>
+    // Load header and footer
+    async function loadComponents() {
+      try {
+        const headerResponse = await fetch('/html/admin/components/admin-header.html');
+        if (headerResponse.ok) {
+          const headerData = await headerResponse.text();
+          document.getElementById('admin-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error loading header:', error);
+      }
+      
+      try {
+        const footerResponse = await fetch('/html/admin/components/admin-footer.html');
+        if (footerResponse.ok) {
+          const footerData = await footerResponse.text();
+          document.getElementById('admin-footer').innerHTML = footerData;
+        }
+      } catch (error) {
+        console.error('Error loading footer:', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check authentication first
+      if (typeof checkAuthentication === 'function') {
+        const isAuthenticated = await checkAuthentication();
+        if (!isAuthenticated) {
+          return; // Will redirect to login
+        }
+      } else {
+        // Fallback: check token exists
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+          window.location.href = '/html/login.html';
+          return;
+        }
+      }
+
+      // Load components and departments
+      await loadComponents();
+      if (typeof loadDepartments === 'function') {
+        await loadDepartments();
+      }
+
+      // Show success toast if redirected after creating a department
+      const successMessage = sessionStorage.getItem('deptSuccessMessage');
+      if (successMessage && typeof showToast === 'function') {
+        showToast(successMessage, 'success');
+        sessionStorage.removeItem('deptSuccessMessage');
+      }
+
+      // Reload departments when page becomes visible (returning from create page)
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden && typeof loadDepartments === 'function') {
+          loadDepartments();
+        }
+      });
+
+      // Also reload on focus (when user returns to tab)
+      window.addEventListener('focus', function() {
+        if (typeof loadDepartments === 'function') {
+          loadDepartments();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

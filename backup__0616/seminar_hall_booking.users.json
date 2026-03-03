@@ -1,0 +1,33 @@
+[{
+  "_id": {
+    "$oid": "691506d5e665b14cee8d6682"
+  },
+  "email": "admin@example.com",
+  "password": "$2a$10$i1hUeVv/YBA3J3f7HlyqU.rDsGA8FfO46mtZmUtKbg9Qx9Hc0H5iq",
+  "role": "admin",
+  "name": "Admin User",
+  "createdAt": {
+    "$date": "2025-11-12T22:14:45.996Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-12T22:14:45.996Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691543e703a47133633cae42"
+  },
+  "email": "hod.mca@pmc.in",
+  "password": "$2a$10$UvcFp1PPFxE3SrqKc5jd/Of8Q5RhivxWVUTtqZzFnUnRMyv/AauqG",
+  "role": "hod",
+  "name": "MCA HOD",
+  "department": "MCA",
+  "createdAt": {
+    "$date": "2025-11-13T02:35:19.728Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-15T00:50:28.202Z"
+  },
+  "__v": 0
+}]

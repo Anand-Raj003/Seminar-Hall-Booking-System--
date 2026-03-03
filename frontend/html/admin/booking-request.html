@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Requests - Admin</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/admin-dashboard.css">
+  <link rel="stylesheet" href="../../css/booking-request.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="admin-header"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Page Header -->
+      <div class="page-header-section">
+        <h1>Booking Requests</h1>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-status="all">All</button>
+          <button class="filter-btn" data-status="pending">Pending</button>
+          <button class="filter-btn" data-status="approved">Approved</button>
+          <button class="filter-btn" data-status="rejected">Rejected</button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="loading-state">
+        <p>Loading booking requests...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="error-state" style="display: none;">
+        <p>Failed to load booking requests. Please try again later.</p>
+      </div>
+
+      <!-- Booking Requests List -->
+      <div id="bookingRequestsList" class="requests-list" style="display: none;">
+        <!-- Booking requests will be loaded here -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p>No booking requests found.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit Booking Modal -->
+  <div id="editBookingModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Edit Booking</h2>
+        <button class="close-btn" id="closeEditModalBtn">&times;</button>
+      </div>
+      <form id="editBookingForm">
+        <div class="form-group">
+          <label for="editBookingDate">Booking Date:</label>
+          <input type="date" id="editBookingDate" name="bookingDate" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editStartTime">Start Time:</label>
+            <input type="time" id="editStartTime" name="startTime" required>
+          </div>
+          <div class="form-group">
+            <label for="editEndTime">End Time:</label>
+            <input type="time" id="editEndTime" name="endTime" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editPurpose">Purpose:</label>
+          <textarea id="editPurpose" name="purpose" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editStatus">Status:</label>
+          <select id="editStatus" name="status" required>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editRemarks">Remarks:</label>
+          <textarea id="editRemarks" name="remarks" rows="3" placeholder="Optional remarks"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveEditBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Include Footer -->
+  <div id="admin-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+  <script src="../../js/booking-request.js"></script>
+  <script>
+    // Initialize page after authentication check
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Load header and footer after authentication is verified
+      async function loadComponents() {
+        try {
+          // Load header
+          const headerResponse = await fetch('/html/admin/components/admin-header.html');
+          if (!headerResponse.ok) {
+            throw new Error('Failed to load header');
+          }
+          const headerData = await headerResponse.text();
+          document.getElementById('admin-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown after header loads
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        } catch (error) {
+          console.error('Error loading header:', error);
+        }
+        
+        try {
+          // Load footer
+          const footerResponse = await fetch('/html/admin/components/admin-footer.html');
+          if (!footerResponse.ok) {
+            throw new Error('Failed to load footer');
+          }
+          const footerData = await footerResponse.text();
+          document.getElementById('admin-footer').innerHTML = footerData;
+        } catch (error) {
+          console.error('Error loading footer:', error);
+        }
+      }
+      
+      // Check authentication first, then load components
+      const isAuthenticated = await checkAuthentication();
+      if (isAuthenticated) {
+        await loadComponents();
+        // Initialize booking request page
+        if (typeof initBookingRequestPage === 'function') {
+          initBookingRequestPage();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

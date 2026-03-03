@@ -1,0 +1,38 @@
+[{
+  "_id": {
+    "$oid": "69153d944c809ab5e7682f85"
+  },
+  "hallNo": "1",
+  "name": "Novina",
+  "capacity": 50,
+  "location": "",
+  "amenities": [],
+  "status": "available",
+  "imageUrl": "/uploads/halls/hall-1762999700143-482362182.png",
+  "createdAt": {
+    "$date": "2025-11-13T02:08:20.168Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-13T02:09:18.010Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691545e26655c47dced6f6c1"
+  },
+  "hallNo": "2",
+  "name": "Tovino",
+  "capacity": 50,
+  "location": "",
+  "amenities": [],
+  "status": "available",
+  "imageUrl": "/uploads/halls/hall-1763001826404-392897748.png",
+  "createdAt": {
+    "$date": "2025-11-13T02:43:46.428Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-13T02:43:58.657Z"
+  },
+  "__v": 0
+}]

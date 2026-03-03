@@ -1,0 +1,29 @@
+[{
+  "_id": {
+    "$oid": "6917a79c2c920f7c1f0da4b8"
+  },
+  "hall": {
+    "$oid": "69153d944c809ab5e7682f85"
+  },
+  "user": {
+    "$oid": "691543e703a47133633cae42"
+  },
+  "department": {
+    "$oid": "691543e703a47133633cae40"
+  },
+  "bookingDate": {
+    "$date": "2025-11-16T00:00:00.000Z"
+  },
+  "startTime": "15:34",
+  "endTime": "16:38",
+  "purpose": "hi",
+  "status": "pending",
+  "remarks": "",
+  "createdAt": {
+    "$date": "2025-11-14T22:05:16.251Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:31:14.829Z"
+  },
+  "__v": 0
+}]

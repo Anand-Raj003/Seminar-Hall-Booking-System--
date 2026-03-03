@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOD Dashboard</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/dept-dashboard.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="dept-header"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Welcome Section -->
+      <div class="welcome-section">
+        <h1>Welcome back, <span id="hodName">HOD</span></h1>
+        <p>View your booking request status</p>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-info">
+            <h3 id="pendingCount">0</h3>
+            <p>Pending Requests</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <h3 id="approvedCount">0</h3>
+            <p>Approved</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">❌</div>
+          <div class="stat-info">
+            <h3 id="rejectedCount">0</h3>
+            <p>Rejected</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Requests Section -->
+      <div class="bookings-section">
+        <div class="section-header">
+          <h2>My Booking Requests</h2>
+          <a href="/html/dept/book-hall.html" class="book-hall-link">+ Book New Hall</a>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+          <p>Loading booking requests...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="error-state" style="display: none;">
+          <p>Failed to load booking requests. Please try again later.</p>
+        </div>
+
+        <!-- Booking Requests List -->
+        <div id="bookingsList" class="bookings-list" style="display: none;">
+          <!-- Booking requests will be loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <p>No booking requests found. <a href="/html/dept/book-hall.html">Book a hall now</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Include Footer -->
+  <div id="dept-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/dept-dashboard.js"></script>
+  <script>
+    // Initialize dashboard after authentication check
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Wait for authentication check to complete
+      // The checkAuthentication function in dept-dashboard.js will redirect if not authenticated
+      
+      // Load header and footer after authentication is verified
+      async function loadComponents() {
+        try {
+          // Load header
+          const headerResponse = await fetch('/html/dept/components/dept-header.html');
+          if (!headerResponse.ok) {
+            throw new Error('Failed to load header');
+          }
+          const headerData = await headerResponse.text();
+          document.getElementById('dept-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown after header loads
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        } catch (error) {
+          console.error('Error loading header:', error);
+        }
+        
+        try {
+          // Load footer
+          const footerResponse = await fetch('/html/dept/components/dept-footer.html');
+          if (!footerResponse.ok) {
+            throw new Error('Failed to load footer');
+          }
+          const footerData = await footerResponse.text();
+          document.getElementById('dept-footer').innerHTML = footerData;
+        } catch (error) {
+          console.error('Error loading footer:', error);
+        }
+      }
+      
+      // Check authentication first, then load components
+      const isAuthenticated = await checkAuthentication();
+      if (isAuthenticated) {
+        await loadComponents();
+        // Load HOD name
+        const hodName = localStorage.getItem('userName') || 'HOD';
+        const nameElement = document.getElementById('hodName');
+        if (nameElement) {
+          nameElement.textContent = hodName;
+        }
+        // Load booking requests
+        if (typeof loadBookingRequests === 'function') {
+          loadBookingRequests();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Seminar Hall Booking System</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+  <div class="login-container">
+    <!-- Logo Section -->
+    <div class="logo-section">
+      <a href="home.html">
+        <img src="../assets/Pict1.jpg" alt="Logo" class="logo-img">
+      </a>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card">
+      <div class="login-header">
+        <h1>Welcome Back</h1>
+        <p>Sign in to access your account</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            placeholder="Enter your email" 
+            required
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            placeholder="Enter your password" 
+            required
+            autocomplete="current-password"
+          >
+        </div>
+
+        <div class="form-options">
+          <label class="remember-me">
+            <input type="checkbox" id="rememberMe" name="rememberMe">
+            <span>Remember me</span>
+          </label>
+        </div>
+
+        <button type="submit" class="login-btn">
+          <span>Login</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <p>Both Admin and Department HOD can use this login</p>
+        <a href="home.html" class="back-home">🏠 Back to Home</a>
+      </div>
+
+      <!-- Error/Success Messages -->
+      <div id="message" class="message" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script>
+    // API Configuration
+    const API_BASE_URL = (typeof API_CONFIG !== 'undefined' && API_CONFIG?.BASE_URL) || 'http://localhost:3000/api';
+    const API_URL = `${API_BASE_URL}/auth/login`;
+
+    // Handle form submission
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const rememberMe = document.getElementById('rememberMe').checked;
+      const loginBtn = document.querySelector('.login-btn');
+      const messageDiv = document.getElementById('message');
+      
+      // Hide previous messages
+      messageDiv.style.display = 'none';
+      
+      // Validate inputs
+      if (!email || !password) {
+        showMessage('Please fill in all fields', 'error');
+        return;
+      }
+
+      // Disable button and show loading state
+      loginBtn.disabled = true;
+      loginBtn.classList.add('loading');
+      loginBtn.innerHTML = '<span>Logging in...</span>';
+      
+      try {
+        // Create AbortController for timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            rememberMe
+          }),
+          credentials: 'include', // Include cookies for JWT token
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        // Read response text once
+        const responseText = await response.text();
+        
+        // Check response status before parsing
+        if (!response.ok) {
+          // Handle HTTP errors (400, 401, 500, etc.)
+          let errorMessage = 'Login failed. Please check your credentials.';
+          
+          if (responseText) {
+            try {
+              const errorData = JSON.parse(responseText);
+              errorMessage = errorData.message || errorMessage;
+              
+              // Handle validation errors
+              if (errorData.errors && Array.isArray(errorData.errors) && errorData.errors.length > 0) {
+                errorMessage = errorData.errors.map(err => err.msg || err.message || err).join(', ');
+              }
+            } catch (parseError) {
+              // Response is not JSON - use status-specific error messages
+              console.error('Failed to parse error response:', parseError);
+              if (response.status === 401) {
+                errorMessage = 'Invalid email or password. Please try again.';
+              } else if (response.status === 400) {
+                errorMessage = 'Invalid input. Please check your email and password.';
+              } else if (response.status === 500) {
+                errorMessage = 'Server error. Please try again later.';
+              } else {
+                errorMessage = `Error ${response.status}: ${response.statusText || 'Request failed'}`;
+              }
+            }
+          } else {
+            // Empty response - use status-specific messages
+            if (response.status === 401) {
+              errorMessage = 'Invalid email or password. Please try again.';
+            } else if (response.status === 400) {
+              errorMessage = 'Invalid input. Please check your email and password.';
+            } else if (response.status === 500) {
+              errorMessage = 'Server error. Please try again later.';
+            }
+          }
+          
+          showMessage(errorMessage, 'error');
+          resetLoginButton();
+          return;
+        }
+
+        // Parse successful response
+        if (!responseText) {
+          showMessage('Empty response from server. Please try again.', 'error');
+          resetLoginButton();
+          return;
+        }
+
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch (parseError) {
+          console.error('Failed to parse response:', parseError);
+          showMessage('Invalid response from server. Please try again.', 'error');
+          resetLoginButton();
+          return;
+        }
+
+        // Handle successful login
+        if (data.success && data.token) {
+          // Store token in localStorage
+          localStorage.setItem('authToken', data.token);
+          localStorage.setItem('userRole', data.role || data.user?.role || '');
+          localStorage.setItem('userEmail', data.user?.email || data.email || '');
+          localStorage.setItem('userName', data.user?.name || '');
+          localStorage.setItem('userId', data.user?.id || '');
+
+          // Show success message
+          showMessage('Login successful! Redirecting...', 'success');
+
+          // Redirect based on user role
+          const userRole = data.role || data.user?.role;
+          setTimeout(() => {
+            if (userRole === 'admin') {
+              window.location.href = '/html/admin/admin-dashboard.html';
+            } else if (userRole === 'hod' || userRole === 'department' || userRole === 'dept') {
+              window.location.href = '/html/dept/dept-dashboard.html';
+            } else {
+              showMessage('Unknown user role. Please contact administrator.', 'error');
+              resetLoginButton();
+            }
+          }, 1000);
+        } else {
+          // Invalid response format
+          showMessage(data.message || 'Login failed. Please check your credentials.', 'error');
+          resetLoginButton();
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        
+        // Handle different error types
+        if (error.name === 'AbortError') {
+          showMessage('Request timeout. Please check your connection and try again.', 'error');
+        } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
+          showMessage('Cannot connect to server. Please make sure the backend is running on http://localhost:3000', 'error');
+        } else if (error.name === 'SyntaxError') {
+          showMessage('Invalid response from server. Please try again.', 'error');
+        } else {
+          showMessage('Network error. Please try again later.', 'error');
+        }
+        
+        resetLoginButton();
+      }
+    });
+
+    // Reset login button state
+    function resetLoginButton() {
+      const loginBtn = document.querySelector('.login-btn');
+      loginBtn.disabled = false;
+      loginBtn.classList.remove('loading');
+      loginBtn.innerHTML = '<span>Login</span>';
+    }
+
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = text;
+      messageDiv.className = `message message-${type}`;
+      messageDiv.style.display = 'block';
+      
+      // Auto-hide after 5 seconds (only for errors)
+      if (type === 'error') {
+        setTimeout(() => {
+          messageDiv.style.display = 'none';
+        }, 5000);
+      }
+    }
+
+    // Check backend health on page load
+    async function checkBackendHealth() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/health`, {
+          method: 'GET',
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          console.log('✅ Backend is running:', data.message);
+          
+          // Log frontend URLs from backend response if available
+          if (data.frontend) {
+            console.log('📱 Frontend URLs:', data.frontend);
+          }
+          
+          return true;
+        } else {
+          console.warn('⚠️ Backend health check failed:', response.status);
+          return false;
+        }
+      } catch (error) {
+        console.error('❌ Backend health check failed:', error.message);
+        console.error('💡 Troubleshooting:');
+        console.error('   1. Make sure backend server is running: cd backend && npm run dev');
+        console.error('   2. Check if backend is accessible: http://localhost:3000/api/health');
+        console.error('   3. Verify API URL in login.html matches backend port');
+        console.error('   4. Check browser console for CORS errors');
+        console.error('   5. Ensure frontend is served via HTTP (not file://)');
+        return false;
+      }
+    }
+
+    // Validate token function - verify with backend
+    async function validateToken(token) {
+      if (!token) return false;
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/me`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.user) {
+            // Update localStorage with fresh user data
+            localStorage.setItem('userRole', data.user.role || '');
+            localStorage.setItem('userEmail', data.user.email || '');
+            localStorage.setItem('userName', data.user.name || '');
+            localStorage.setItem('userId', data.user.id || '');
+            return true;
+          }
+        }
+        return false;
+      } catch (error) {
+        console.error('Token validation error:', error);
+        return false;
+      }
+    }
+
+    // Check if user is already logged in and validate token
+    window.addEventListener('DOMContentLoaded', async function() {
+      // Check backend health first
+      const backendHealthy = await checkBackendHealth();
+      
+      if (!backendHealthy) {
+        // Backend is not running - show warning to user
+        console.warn('⚠️ Backend server is not running or not accessible');
+        console.warn('💡 Please start the backend server:');
+        console.warn('   cd backend && npm run dev');
+        console.warn('   Then refresh this page.');
+        
+        // Show user-friendly error message
+        const messageDiv = document.getElementById('message');
+        if (messageDiv) {
+          showMessage('⚠️ Backend server is not accessible. Please make sure the backend is running on http://localhost:3000. Check console for details.', 'error');
+        }
+      }
+      
+      // Check if user is already logged in
+      const token = localStorage.getItem('authToken');
+      const userRole = localStorage.getItem('userRole');
+      
+      if (token && userRole) {
+        // Validate token before redirecting
+        const isValid = await validateToken(token);
+        if (isValid) {
+          // User is already logged in with valid token, redirect based on role
+          if (userRole === 'admin') {
+            window.location.href = '/html/admin/admin-dashboard.html';
+          } else if (userRole === 'hod') {
+            window.location.href = '/html/dept/dept-dashboard.html';
+          }
+        } else {
+          // Token is invalid or expired - clear it
+          console.log('Token is invalid or expired, clearing session');
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('userRole');
+          localStorage.removeItem('userEmail');
+          localStorage.removeItem('userName');
+          localStorage.removeItem('userId');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

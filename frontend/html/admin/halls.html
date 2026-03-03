@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Halls - Admin</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/admin-dashboard.css">
+  <link rel="stylesheet" href="../../css/halls.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="admin-header"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Page Header -->
+      <div class="page-header-section">
+        <h1>Manage Halls</h1>
+        <a href="/html/admin/create-hall.html" class="create-hall-btn">+ Create New Hall</a>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="loading-state">
+        <p>Loading halls...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="error-state" style="display: none;">
+        <p>Failed to load halls. Please try again later.</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p>No halls found. Create your first hall to get started.</p>
+      </div>
+
+      <!-- Halls Table -->
+      <div class="halls-table-container" id="hallsTableContainer">
+        <table class="halls-table">
+          <thead>
+            <tr>
+              <th>Hall No</th>
+              <th>Hall Name</th>
+              <th>Hall Image</th>
+              <th>Capacity</th>
+              <th>Hall Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="hallsTableBody">
+            <!-- Halls will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create/Edit Hall Modal -->
+  <div id="hallModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Create Hall</h2>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="hallForm" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editHallNo">Hall No <span class="required">*</span></label>
+            <input type="text" id="editHallNo" name="hallNo" required placeholder="e.g., H001">
+          </div>
+          <div class="form-group">
+            <label for="hallName">Hall Name <span class="required">*</span></label>
+            <input type="text" id="hallName" name="name" required placeholder="Enter hall name">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="hallCapacity">Capacity <span class="required">*</span></label>
+            <input type="number" id="hallCapacity" name="capacity" min="1" required placeholder="e.g., 50">
+          </div>
+          <div class="form-group">
+            <label for="hallStatus">Status <span class="required">*</span></label>
+            <select id="hallStatus" name="status" required>
+              <option value="available">Available</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="hallImage">Hall Image</label>
+          <input type="file" id="hallImage" name="image" accept="image/*">
+          <small class="help-text">Leave blank to keep the existing image.</small>
+          <div class="current-image" id="currentImageContainer" style="display: none;">
+            <p>Current Image:</p>
+            <img id="currentImage" src="" alt="Current hall image">
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-submit" id="submitBtn">Create Hall</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Include Footer -->
+  <div id="admin-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+  <script src="../../js/halls.js"></script>
+  <script>
+    // Load header and footer
+    async function loadComponents() {
+      try {
+        const headerResponse = await fetch('/html/admin/components/admin-header.html');
+        if (headerResponse.ok) {
+          const headerData = await headerResponse.text();
+          document.getElementById('admin-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error loading header:', error);
+      }
+      
+      try {
+        const footerResponse = await fetch('/html/admin/components/admin-footer.html');
+        if (footerResponse.ok) {
+          const footerData = await footerResponse.text();
+          document.getElementById('admin-footer').innerHTML = footerData;
+        }
+      } catch (error) {
+        console.error('Error loading footer:', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check authentication first
+      if (typeof checkAuthentication === 'function') {
+        const isAuthenticated = await checkAuthentication();
+        if (!isAuthenticated) {
+          return; // Will redirect to login
+        }
+      } else {
+        // Fallback: check token exists
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+          window.location.href = '/html/login.html';
+          return;
+        }
+      }
+
+      // Load components and halls
+      await loadComponents();
+      if (typeof loadHalls === 'function') {
+        await loadHalls();
+      }
+
+      // Show success toast if redirected after creating a hall
+      const successMessage = sessionStorage.getItem('hallSuccessMessage');
+      if (successMessage && typeof showToast === 'function') {
+        showToast(successMessage, 'success');
+        sessionStorage.removeItem('hallSuccessMessage');
+      }
+
+      // Reload halls when page becomes visible (returning from create page)
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden && typeof loadHalls === 'function') {
+          loadHalls();
+        }
+      });
+
+      // Also reload on focus (when user returns to tab)
+      window.addEventListener('focus', function() {
+        if (typeof loadHalls === 'function') {
+          loadHalls();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Department - Admin</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/admin-dashboard.css">
+  <link rel="stylesheet" href="../../css/create-department.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="admin-header"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Page Header -->
+      <div class="page-header-section">
+        <h1>Create New Department</h1>
+        <a href="/html/admin/department.html" class="back-btn">← Back to Departments</a>
+      </div>
+
+      <!-- Toast Container -->
+      <div class="toast-container" id="toastContainer"></div>
+
+      <!-- Create Department Form -->
+      <div class="form-container">
+        <form id="createDeptForm" class="create-dept-form">
+          <div class="form-group">
+            <label for="deptName">Department Name <span class="required">*</span></label>
+            <input type="text" id="deptName" name="deptName" required placeholder="e.g., Computer Science">
+            <span class="help-text">Enter the full name of the department</span>
+          </div>
+
+          <div class="form-group">
+            <label for="hodName">HOD Name <span class="required">*</span></label>
+            <input type="text" id="hodName" name="hodName" required placeholder="e.g., Dr. John Smith">
+            <span class="help-text">Enter the name of the Head of Department</span>
+          </div>
+
+          <div class="form-group">
+            <label for="hodEmail">Email <span class="required">*</span></label>
+            <input type="email" id="hodEmail" name="hodEmail" required placeholder="e.g., hod@example.com">
+            <span class="help-text">Enter the email address for the HOD</span>
+          </div>
+
+          <div class="form-group">
+            <label for="hodPassword">Password <span class="required">*</span></label>
+            <input type="password" id="hodPassword" name="hodPassword" required placeholder="Enter password">
+            <span class="help-text">Set a password for the HOD account</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" onclick="window.location.href='/html/admin/department.html'">Cancel</button>
+            <button type="submit" class="btn-submit">Create Department</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Include Footer -->
+  <div id="admin-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+  <script src="../../js/create-department.js"></script>
+  <script>
+    // Load header and footer
+    async function loadComponents() {
+      try {
+        const headerResponse = await fetch('/html/admin/components/admin-header.html');
+        if (headerResponse.ok) {
+          const headerData = await headerResponse.text();
+          document.getElementById('admin-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error loading header:', error);
+      }
+      
+      try {
+        const footerResponse = await fetch('/html/admin/components/admin-footer.html');
+        if (footerResponse.ok) {
+          const footerData = await footerResponse.text();
+          document.getElementById('admin-footer').innerHTML = footerData;
+        }
+      } catch (error) {
+        console.error('Error loading footer:', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check authentication first
+      if (typeof checkAuthentication === 'function') {
+        const isAuthenticated = await checkAuthentication();
+        if (!isAuthenticated) {
+          return; // Will redirect to login
+        }
+      } else {
+        // Fallback: check token exists
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+          window.location.href = '/html/login.html';
+          return;
+        }
+      }
+
+      // Load components
+      await loadComponents();
+    });
+  </script>
+</body>
+</html>
+

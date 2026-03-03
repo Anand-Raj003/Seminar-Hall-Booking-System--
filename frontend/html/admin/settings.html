@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Admin</title>
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/admin-dashboard.css">
+  <link rel="stylesheet" href="../../css/settings.css">
+</head>
+<body>
+  <!-- Include Header -->
+  <div id="admin-header"></div>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="dashboard-container">
+      <!-- Page Header -->
+      <div class="welcome-section">
+        <h1>Settings</h1>
+        <p>Update your profile information</p>
+      </div>
+
+      <!-- Settings Form -->
+      <div class="settings-card">
+        <form id="settingsForm">
+          <div class="form-group">
+            <label for="adminName">Name:</label>
+            <input type="text" id="adminName" name="name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="adminEmail">Email:</label>
+            <input type="email" id="adminEmail" name="email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="currentPassword">Current Password:</label>
+            <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter current password to change password">
+          </div>
+
+          <div class="form-group">
+            <label for="newPassword">New Password:</label>
+            <input type="password" id="newPassword" name="newPassword" placeholder="Leave empty to keep current password">
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm New Password:</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Update Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Include Footer -->
+  <div id="admin-footer"></div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+  <script src="../../js/admin-settings.js"></script>
+  <script>
+    // Initialize page after authentication check
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Load header and footer after authentication is verified
+      async function loadComponents() {
+        try {
+          // Load header
+          const headerResponse = await fetch('/html/admin/components/admin-header.html');
+          if (!headerResponse.ok) {
+            throw new Error('Failed to load header');
+          }
+          const headerData = await headerResponse.text();
+          document.getElementById('admin-header').innerHTML = headerData;
+          
+          // Initialize profile dropdown after header loads
+          const profileBtn = document.getElementById('profileBtn');
+          const profileDropdown = document.getElementById('profileDropdown');
+          if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+              if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+              }
+            });
+          }
+          
+          // Set up logout button
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn && typeof handleLogout === 'function') {
+            logoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              handleLogout();
+            });
+          }
+        } catch (error) {
+          console.error('Error loading header:', error);
+        }
+        
+        try {
+          // Load footer
+          const footerResponse = await fetch('/html/admin/components/admin-footer.html');
+          if (!footerResponse.ok) {
+            throw new Error('Failed to load footer');
+          }
+          const footerData = await footerResponse.text();
+          document.getElementById('admin-footer').innerHTML = footerData;
+        } catch (error) {
+          console.error('Error loading footer:', error);
+        }
+      }
+      
+      // Check authentication first, then load components
+      const isAuthenticated = await checkAuthentication();
+      if (isAuthenticated) {
+        await loadComponents();
+        // Initialize settings page
+        if (typeof initAdminSettings === 'function') {
+          initAdminSettings();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

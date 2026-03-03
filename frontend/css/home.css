@@ -1,0 +1,143 @@
+body {
+  background: #f8f8f8;
+  color: #333333;
+  font-family: var(--font-family-sans);
+}
+
+header {
+  background: #222222;
+  color: #ffffff;
+  padding: 20px 0;
+}
+
+nav {
+  width: min(1200px, 92vw);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.logo img {
+  height: 52px;
+  width: auto;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+}
+
+nav ul li a {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+nav ul li a:hover,
+nav ul li a:focus-visible {
+  color: var(--color-accent);
+}
+
+.front-image img {
+  width: 100%;
+  height: 480px;
+  object-fit: cover;
+  border-bottom: 5px solid #222222;
+}
+
+.hero {
+  background: #ffffff;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 5vw, 3rem);
+  color: #222222;
+  letter-spacing: 0.08em;
+  margin-bottom: 18px;
+}
+
+.hero p {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  color: #555555;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.hero .btn {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.cards {
+  background: #f0f0f0;
+  padding: 60px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+.cards .card {
+  background: #ffffff;
+  color: #333333;
+  max-width: 340px;
+  text-align: center;
+  padding: 32px 26px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cards .card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
+}
+
+.cards .card h2 {
+  font-size: 1.6rem;
+  margin-bottom: 18px;
+  color: #222222;
+}
+
+.cards .card p {
+  font-size: 0.98rem;
+  color: #555555;
+  margin-bottom: 24px;
+}
+
+.cards .card .btn {
+  background: #ff9800;
+  color: #ffffff;
+}
+
+footer {
+  background: #222222;
+  color: #ffffff;
+  text-align: center;
+  padding: 20px 10px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .front-image img {
+    height: 320px;
+  }
+
+  .cards .card {
+    max-width: 420px;
+  }
+}
+
